@@ -1,0 +1,146 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Session Fixation Güvenlik Labı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font'u Yükleme -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght=400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Estetik İyileştirmeler - Daha Soft Renk Paleti */
+        body { 
+            font-family: 'Inter', sans-serif; 
+            /* Soft Mavi-Gri Gradient Arka Plan */
+            background: #f0f9ff; /* Fallback (Sky 50) */
+            background-image: linear-gradient(to bottom right, #f8fafc, #f0f9ff); /* Slate 50 -> Sky 50 */
+            min-height: 100vh;
+        }
+        .card { 
+            max-width: 500px; 
+            margin: 4rem auto; 
+            padding: 3rem; 
+            background: white; 
+            border-radius: 1.5rem; 
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15), 0 5px 15px -3px rgba(0, 0, 0, 0.08); /* Daha yumuşak, geniş gölge */
+            transition: all 0.3s ease-in-out;
+        }
+        
+        /* Durum Kutuları - Daha Pastel Tonlar */
+        .status-box-secure { 
+            background-color: #ecfdf5; /* Emerald 50 (Çok Açık Yeşil) */
+            border-color: #34d399; /* Emerald 400 */
+            color: #059669; /* Emerald 600 */
+        }
+        .status-box-vulnerable { 
+            background-color: #fff1f2; /* Rose 50 (Çok Açık Pembe/Kırmızı) */
+            border-color: #f472b6; /* Pink 400 (Daha Yumuşak Kırmızı) */
+            color: #be185d; /* Rose 700 */
+        }
+
+        /* Buton Stilleri - Daha Yumuşak Renkler ve Hover Efektleri */
+        .btn-vulnerable { 
+            background-color: #f472b6; /* Rose 400 */
+            transition: all 0.2s ease-in-out; 
+            box-shadow: 0 4px 6px -1px rgba(244, 114, 182, 0.3);
+        }
+        .btn-vulnerable:hover { 
+            background-color: #ec4899; /* Rose 500 */
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.5); 
+        }
+        
+        .btn-secure { 
+            background-color: #34d399; /* Emerald 400 */
+            transition: all 0.2s ease-in-out; 
+            box-shadow: 0 4px 6px -1px rgba(52, 211, 153, 0.3);
+        }
+        .btn-secure:hover { 
+            background-color: #10b981; /* Emerald 500 */
+            transform: translateY(-2px); 
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.5); 
+        }
+        .btn-logout { 
+            background-color: #64748b; /* Slate 500 */
+            transition: all 0.2s;
+        }
+        .btn-logout:hover { background-color: #475569; }
+
+        /* Başlık stili kaldırıldı, normal metin stili kullanıldı */
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- Başlık: Düz renk ve normal kalınlıkta -->
+        <h1 class="text-4xl font-extrabold mb-10 text-center text-gray-900">
+            Session Fixation Lab Çalışması
+        </h1>
+        
+        <!-- OTURUM DURUMU KUTUSU -->
+        <!-- border-dashed kaldırıldı, düz kenarlık kullanılıyor. -->
+        <div class="status-box mb-8 p-6 border-2 rounded-xl 
+            {% if username %} status-box-secure border-emerald-400
+            {% else %} status-box-vulnerable border-pink-400
+            {% endif %}">
+            <h2 class="text-2xl font-bold mb-3 flex items-center">
+                {% if username %}
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    Oturum Açık
+                {% else %}
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 mr-3 text-rose-700" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.398 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                    Anonim Oturum (Giriş Yapılmadı)
+                {% endif %}
+            </h2>
+            
+            {% if username %}
+                <p class="font-semibold text-lg">Hoş Geldiniz, <span class="font-extrabold text-emerald-800">{{ username }}</span></p>
+                <p class="mt-4 text-sm text-emerald-800">
+                    KANITLAMA ADIMI: Lütfen F12 (Geliştirici Araçları) > Application > Cookies kısmından session çerezinizin değerini kontrol ediniz.
+                </p>
+                <a href="{{ url_for('logout') }}" class="inline-block mt-5 px-6 py-2 btn-logout text-white font-semibold rounded-lg shadow-md hover:shadow-lg transition duration-150">
+                    Çıkış Yap (/logout)
+                </a>
+            {% else %}
+                <p class="text-rose-800">Giriş yapmanız bekleniyor. Lütfen formu kullanarak zafiyetli ve güvenli akışı test edin.</p>
+            {% endif %}
+        </div>
+
+        {% if not username %}
+            <!-- GİRİŞ FORMU -->
+            <h2 class="text-2xl font-bold mb-5 text-gray-800 border-b pb-2">
+                Giriş Rotalarını Test Et
+            </h2>
+            <form id="login-form" class="bg-white p-6 rounded-xl border border-gray-100 shadow-inner">
+                <div class="mb-6">
+                    <label for="username" class="block text-base font-semibold text-gray-700 mb-2">
+                        Kullanıcı Adı
+                    </label>
+                    <input type="text" id="username" name="username" required value="testuser"
+                           class="w-full p-3 border border-gray-300 rounded-xl focus:ring-4 focus:ring-teal-200 focus:border-teal-500 transition duration-150 shadow-sm"
+                           placeholder="Örn: testuser">
+                </div>
+                
+                <div class="flex flex-col space-y-4 pt-4">
+                    <!-- Zafiyetli Buton -->
+                    <button type="submit" formaction="{{ url_for('login_vulnerable') }}" formmethod="POST"
+                            class="px-6 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition duration-200 btn-vulnerable uppercase tracking-wider">
+                        1. Zafiyetli Giriş (/login) -  FIXATION VAR
+                    </button>
+                    
+                    <!-- Güvenli Buton -->
+                    <button type="submit" formaction="{{ url_for('login_secure') }}" formmethod="POST"
+                            class="px-6 py-3 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition duration-200 btn-secure uppercase tracking-wider">
+                        2. Güvenli Giriş (/secure_login) -  YENİLEME YAPILDI
+                    </button>
+                </div>
+            </form>
+        {% endif %}
+
+    </div>
+</body>
+</html>
